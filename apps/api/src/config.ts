@@ -1,4 +1,3 @@
-import "dotenv/config";
-import { z } from "zod";
-const schema=z.object({NODE_ENV:z.enum(["development","test","production"]).default("development"),PORT:z.coerce.number().int().min(1).max(65535).default(4000),MONGODB_URI:z.string().min(1).default("mongodb://localhost:27017/wastewise"),WEB_ORIGIN:z.string().url().default("http://localhost:5173"),LOG_LEVEL:z.enum(["fatal","error","warn","info","debug","trace","silent"]).default("info")});
-export const env=schema.parse(process.env);
+import "dotenv/config"; import {z} from "zod";
+const schema=z.object({NODE_ENV:z.enum(["development","test","production"]).default("development"),PORT:z.coerce.number().int().min(1).max(65535).default(4000),MONGODB_URI:z.string().min(1).default("mongodb://localhost:27017/wastewise"),WEB_ORIGIN:z.string().url().default("http://localhost:5173"),LOG_LEVEL:z.enum(["fatal","error","warn","info","debug","trace","silent"]).default("info"),AUTH_SECRET:z.string().min(32).default("development-only-change-this-secret-32")});
+export const env=schema.parse(process.env); if(env.NODE_ENV==="production"&&env.AUTH_SECRET==="development-only-change-this-secret-32")throw new Error("AUTH_SECRET must be configured in production");

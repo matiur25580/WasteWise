@@ -5,7 +5,7 @@
 WasteWise is designed to help facility teams coordinate waste material classifications, collection schedules, service-provider handoffs, transfer evidence and downstream recovery/disposal outcomes.
 
 ## Current milestone
-Milestone 1 establishes the MERN/TypeScript monorepo, API safety baseline, CI, container development setup and a responsive operator-facing shell. No tenant workflows, live collection records, external provider integrations, verified diversion metrics or regulatory certifications are claimed yet.
+Milestone 1 establishes the MERN/TypeScript monorepo, API safety baseline, CI and responsive operator shell. Milestone 2 adds tenant identity, facility and material registries, collection scheduling, transfer lifecycle, evidence metadata references and disposition outcome records. Provider integrations, independently verified diversion metrics and regulatory certifications are not claimed.
 
 ## Stack
 - React 19, TypeScript, Vite

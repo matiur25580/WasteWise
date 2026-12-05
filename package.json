@@ -1,0 +1,1 @@
+{"name":"wastewise","version":"1.0.0","private":true,"workspaces":["apps/api","apps/web"],"scripts":{"build":"npm run build -w @wastewise/api && npm run build -w @wastewise/web","typecheck":"npm run typecheck -w @wastewise/api && npm run typecheck -w @wastewise/web","test":"npm run test -w @wastewise/api","audit":"npm audit --omit=dev"},"devDependencies":{"typescript":"^5.8.3"}}

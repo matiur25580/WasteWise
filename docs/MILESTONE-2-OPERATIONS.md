@@ -1,0 +1,39 @@
+# WasteWise — Milestone 2: Material traceability & operations
+
+## Implemented capabilities
+- Organization registration and email/password login; scrypt password hashing with per-user random salts.
+- 15-minute HMAC-SHA256 signed bearer access tokens and opaque 30-day refresh sessions stored as keyed hashes. Refresh rotation is a single conditional database update; logout revokes the supplied refresh session.
+- Organization membership and owner/admin/operator/viewer role checks. Protected handlers resolve membership on every request; organization scope is derived from signed claims, never a client-supplied tenant ID.
+- Tenant-scoped facility registry and material register with organization-unique codes, classification, hazard profile, unit and handling notes.
+- Collection scheduling with future-window validation, facility/material ownership checks and explicit scheduled/confirmed/completed/cancelled transitions.
+- Transfer records with lifecycle transitions; evidence metadata references and safe opaque storage keys only (no binary upload implementation).
+- Disposition outcome records (recycled/reused/composted/treated/disposed) tied to received transfers and evidence references.
+- Append-oriented audit records and a React operator console for authentication, facilities, materials, collections and transfer preparation.
+
+## API routes
+All routes are under /api/v1:
+- POST /auth/register, POST /auth/login, POST /auth/refresh, POST /auth/logout
+- GET /me
+- GET|POST /facilities
+- GET|POST /materials
+- GET|POST /collections; PATCH /collections/:id/status
+- GET /transfers; POST /transfers; PATCH /transfers/:id/status
+- POST /transfers/:id/evidence; POST /transfers/:id/outcomes
+- GET /audit (owner/admin)
+
+Protected routes require Authorization: Bearer <accessToken>. Registration requires a 12-character minimum password. Configure AUTH_SECRET to a unique random value of at least 32 characters in deployed environments; the local fallback is rejected in production.
+
+## Security and data boundaries
+- Every domain query is scoped by the authenticated organization.
+- Facility and material references are validated against the current organization before collection creation; transfer and evidence/outcome references are similarly tenant-bound.
+- Role gates restrict writes; audit reads are owner/admin only.
+- Collection and transfer state machines reject invalid transitions.
+- Evidence stores only metadata and an opaque storage key. No unsafe upload endpoint or public URL is provided.
+- No external carrier, weighing, recycling processor, regulator, waste manifest, or cloud storage integration is connected.
+- Outcome values are operator-entered records, not independently verified environmental claims or compliance certifications.
+
+## Known production hardening
+The browser currently stores short-lived access and refresh tokens in localStorage for the demonstration workflow. Production deployment should move refresh credentials to Secure, HttpOnly, SameSite cookies with CSRF protection and a server-side session boundary. Audit records are append-oriented by application convention, not tamper-proof immutable storage. Registration spans multiple documents and should use MongoDB transactions where the deployment supports replica sets. Add database-backed integration tests with isolated tenants and concurrent-session tests before production use.
+
+## Validation
+CI runs TypeScript checks, API tests, npm audit (production dependencies), and frontend/backend builds. Tests currently cover the foundation health/platform endpoints and unauthenticated rejection of protected material, collection and transfer routes; deeper MongoDB-backed tenant isolation and lifecycle tests remain recommended.

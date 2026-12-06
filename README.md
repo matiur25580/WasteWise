@@ -23,3 +23,5 @@ Milestone 1 establishes the MERN/TypeScript monorepo, API safety baseline, CI an
 API defaults to http://localhost:4000; web defaults to http://localhost:5173.
 
 - **M3 — Material flow intelligence:** tenant-scoped collection/transfer analytics, disposition quantities grouped by unit, material-level outcomes and monthly operational reporting.
+
+- **M4 — Waste manifest & chain-of-custody assurance:** tenant-scoped manifest issue, carrier acknowledgment, receiver closeout, weighbridge evidence references and audit trail.

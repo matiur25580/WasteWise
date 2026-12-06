@@ -53,3 +53,27 @@ CI runs TypeScript checks, API tests, npm audit (production dependencies), and f
 
 ## Data interpretation
 Collection and transfer counts reflect records created/scheduled in the reporting window. Disposition quantities are operator-recorded outcomes linked to received transfers and grouped by their stored units. Kilograms, tonnes, litres, cubic metres and item counts are never combined or converted. The dashboard does not calculate verified diversion percentages, avoided emissions, lifecycle impact or regulatory compliance. No external weighing, carrier, processor, regulator or emissions-factor integrations are connected.
+
+
+# Milestone 4 — Waste manifest & chain-of-custody assurance
+
+## Capabilities
+- Tenant-scoped waste manifests linked one-to-one with a transfer, material and origin facility.
+- Manifest code, jurisdiction, regulatory reference, waste description, hazardous-material flag, declared quantity/unit, generator, carrier, receiving facility and planned pickup.
+- Explicit lifecycle: draft → issued → acknowledged → closed, with void permitted only from draft or issued.
+- Generator attestation must match the declared generator and requires a linked manifest evidence reference.
+- Carrier acknowledgment must match the declared carrier. Receiver closeout records the receiving party, actual quantity/unit and received timestamp.
+- Mass-based closeout (kg/tonne) requires a linked weighbridge-ticket evidence reference; actual unit must match the declared unit.
+- Tenant-scoped manifest list/detail endpoints, role-gated transitions, compare-and-set state changes and audit events.
+- React manifest register for draft creation, issue, acknowledgment, closeout and void actions.
+
+## API
+- `POST /api/v1/transfers/:id/manifests` — create a draft manifest for a prepared or picked-up transfer.
+- `GET /api/v1/manifests?status=&transferId=`, `GET /api/v1/manifests/:id` — retrieve organization-scoped manifest records and evidence metadata.
+- `PATCH /api/v1/manifests/:id/issue` — record generator attestation and manifest evidence.
+- `PATCH /api/v1/manifests/:id/acknowledge` — record carrier acknowledgment.
+- `PATCH /api/v1/manifests/:id/close` — close after the transfer is marked received, with receiver attestation and actual quantity.
+- `PATCH /api/v1/manifests/:id/void` — void a draft or issued manifest with a reason.
+
+## Governance and boundaries
+Mutations require owner/admin/operator roles and derive organization scope from the authenticated principal. Evidence uses existing opaque storage-key metadata records; this workflow does not upload, store or expose file binaries. Attestations are manually recorded names, roles, timestamps and notes—not cryptographic signatures or verified identity checks. Hazardous-material regulatory references are recorded as supplied; no legal interpretation, regulator submission, permit validation, carrier licensing verification or compliance certification is performed. Jurisdiction-specific rules must be confirmed by qualified personnel.

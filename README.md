@@ -21,3 +21,5 @@ Milestone 1 establishes the MERN/TypeScript monorepo, API safety baseline, CI an
 5. Run npm run typecheck, npm test, npm run build.
 
 API defaults to http://localhost:4000; web defaults to http://localhost:5173.
+
+- **M3 — Material flow intelligence:** tenant-scoped collection/transfer analytics, disposition quantities grouped by unit, material-level outcomes and monthly operational reporting.

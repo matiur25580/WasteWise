@@ -12,7 +12,7 @@ app.use(express.json({limit:"256kb"}));
 app.use((req,res,next)=>{const started=Date.now();res.on("finish",()=>logger.info({method:req.method,path:req.path,statusCode:res.statusCode,durationMs:Date.now()-started},"http request"));next();});
 app.get("/health/live",(_req,res)=>res.json({status:"ok"}));
 app.get("/health/ready",(_req,res)=>res.json({status:"ready",database:"not-checked"}));
-app.get("/api/v1/platform",(_req,res)=>res.json({name:"WasteWise",version:"1.0.0",capabilities:["tenant-identity","material-register","facility-registry","collection-scheduling","transfer-traceability","evidence-references","disposition-outcomes"],integrations:[]}));
+app.get("/api/v1/platform",(_req,res)=>res.json({name:"WasteWise",version:"1.0.0",capabilities:["tenant-identity","material-register","facility-registry","collection-scheduling","transfer-traceability","evidence-references","disposition-outcomes","material-flow-analytics"],integrations:[]}));
 app.use("/api/v1",operations);
 app.use((_req,res)=>res.status(404).json({error:{code:"NOT_FOUND",message:"Resource not found"}}));
 app.use((error:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{logger.error({err:error},"request failed");res.status(500).json({error:{code:"INTERNAL_ERROR",message:"An unexpected error occurred"}});});

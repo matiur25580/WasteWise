@@ -37,3 +37,19 @@ The browser currently stores short-lived access and refresh tokens in localStora
 
 ## Validation
 CI runs TypeScript checks, API tests, npm audit (production dependencies), and frontend/backend builds. Tests currently cover the foundation health/platform endpoints and unauthenticated rejection of protected material, collection and transfer routes; deeper MongoDB-backed tenant isolation and lifecycle tests remain recommended.
+
+
+# Milestone 3 — Material flow intelligence & environmental reporting
+
+## Capabilities
+- Tenant-scoped analytics over a bounded reporting window (maximum 366 days), optionally filtered to one facility.
+- Collection lifecycle counts and transfer lifecycle counts, with transfer quantities grouped by their recorded unit.
+- Disposition outcome summaries grouped by disposition and unit, with monthly outcome trends.
+- Material-level outcome breakdowns by classification, disposition and unit.
+- React dashboard for collection activity, transfer volume, received transfers and operator-recorded material outcomes.
+
+## API
+- `GET /api/v1/analytics/overview?from=&to=&facilityId=` — material flow and operational reporting. Defaults to the previous 90 days; reporting windows are capped at 366 days.
+
+## Data interpretation
+Collection and transfer counts reflect records created/scheduled in the reporting window. Disposition quantities are operator-recorded outcomes linked to received transfers and grouped by their stored units. Kilograms, tonnes, litres, cubic metres and item counts are never combined or converted. The dashboard does not calculate verified diversion percentages, avoided emissions, lifecycle impact or regulatory compliance. No external weighing, carrier, processor, regulator or emissions-factor integrations are connected.

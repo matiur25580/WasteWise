@@ -8,7 +8,23 @@ const scrypt=promisify(scryptCallback),router=Router(),fallback="development-onl
 if(env.NODE_ENV==="production"&&secret===fallback)throw new Error("AUTH_SECRET must be configured in production");
 const digest=(v:string)=>createHmac("sha256",secret).update(v).digest("hex");
 const issue=(p:object)=>{const b=Buffer.from(JSON.stringify(p)).toString("base64url");return b+"."+createHmac("sha256",secret).update(b).digest("base64url");};
-const verify=(t:string)=>{const [b,s]=t.split(".");if(!b||!s)return null;const e=createHmac("sha256",secret).update(b).digest(),a=Buffer.from(s,"base64url");if(a.length!==e.length||!timingSafeEqual(a,e))return null;try{const c=JSON.parse(Buffer.from(b,"base64url").toString());return c.exp>Date.now()?c:null;}catch{return null;}};
+export function verifyAccessToken(t:string, signingSecret:string):{sub:string;org:string;exp:number}|null {
+  try {
+    const parts=t.split(".");
+    if(parts.length!==2)return null;
+    const [encodedPayload,encodedSignature]=parts;
+    if(!encodedPayload||!encodedSignature||!/^[A-Za-z0-9_-]+$/.test(encodedPayload)||!/^[A-Za-z0-9_-]+$/.test(encodedSignature))return null;
+    const payloadBytes=Buffer.from(encodedPayload,"base64url");
+    const signatureBytes=Buffer.from(encodedSignature,"base64url");
+    if(payloadBytes.toString("base64url")!==encodedPayload||signatureBytes.toString("base64url")!==encodedSignature)return null;
+    const expected=createHmac("sha256",signingSecret).update(encodedPayload).digest();
+    if(signatureBytes.length!==expected.length||!timingSafeEqual(signatureBytes,expected))return null;
+    const claims=JSON.parse(payloadBytes.toString()) as {sub?:unknown;org?:unknown;exp?:unknown};
+    if(typeof claims.sub!=="string"||!claims.sub||typeof claims.org!=="string"||!claims.org||typeof claims.exp!=="number"||!Number.isFinite(claims.exp)||claims.exp<=Date.now())return null;
+    return {sub:claims.sub,org:claims.org,exp:claims.exp};
+  } catch { return null; }
+}
+const verify=(t:string)=>verifyAccessToken(t,secret);
 const model=(n:string,s:Schema)=>mongoose.models[n]??mongoose.model(n,s);
 const Organization:any=model("WWOrganization",new Schema({name:{type:String,required:true,trim:true},slug:{type:String,required:true,unique:true}},{timestamps:true}));
 const User:any=model("WWUser",new Schema({email:{type:String,required:true,unique:true,lowercase:true,trim:true},name:{type:String,required:true},passwordHash:{type:String,required:true}},{timestamps:true}));

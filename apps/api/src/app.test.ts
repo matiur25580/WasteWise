@@ -1,7 +1,8 @@
 import {describe,it,expect} from "vitest";
 import request from "supertest";
 import {app} from "./app.js";
-import {canTransitionManifest} from "./operations.js";
+import {canTransitionManifest, verifyAccessToken} from "./operations.js";
+import {createHmac} from "node:crypto";
 
 describe("WasteWise API foundation",()=>{
   it("exposes liveness",async()=>{const r=await request(app).get("/health/live");expect(r.status).toBe(200);expect(r.body).toEqual({status:"ok"});});
@@ -38,5 +39,27 @@ describe("WasteWise protected API access control",()=>{
     const r=await request(app).get("/api/v1/materials").set("Authorization","Bearer invalid-token");
     expect(r.status).toBe(401);
     expect(r.body.error.code).toBe("UNAUTHENTICATED");
+  });
+});
+
+describe("WasteWise access token verification",()=>{
+  const signingSecret="test-only-access-token-secret";
+  const sign=(claims:object)=>{
+    const payload=Buffer.from(JSON.stringify(claims)).toString("base64url");
+    return payload+"."+createHmac("sha256",signingSecret).update(payload).digest("base64url");
+  };
+  it("accepts correctly signed, unexpired tenant claims",()=>{
+    const token=sign({sub:"user-1",org:"org-1",exp:Date.now()+60_000});
+    expect(verifyAccessToken(token,signingSecret)).toMatchObject({sub:"user-1",org:"org-1"});
+  });
+  it("rejects extra token segments and non-canonical base64url",()=>{
+    const token=sign({sub:"user-1",org:"org-1",exp:Date.now()+60_000});
+    expect(verifyAccessToken(token+".extra",signingSecret)).toBeNull();
+    expect(verifyAccessToken(token+"=",signingSecret)).toBeNull();
+  });
+  it("rejects expired and malformed claims",()=>{
+    expect(verifyAccessToken(sign({sub:"user-1",org:"org-1",exp:Date.now()-1}),signingSecret)).toBeNull();
+    expect(verifyAccessToken(sign({sub:"user-1",exp:Date.now()+60_000}),signingSecret)).toBeNull();
+    expect(verifyAccessToken(sign({sub:"user-1",org:"org-1",exp:"tomorrow"}),signingSecret)).toBeNull();
   });
 });

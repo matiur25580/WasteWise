@@ -1,11 +1,24 @@
 import {describe,it,expect} from "vitest";
 import request from "supertest";
-import {app} from "./app.js";
+import mongoose from "mongoose";
+import {app,databaseReadiness} from "./app.js";
 import {canTransitionManifest, verifyAccessToken} from "./operations.js";
 import {createHmac} from "node:crypto";
 
 describe("WasteWise API foundation",()=>{
   it("exposes liveness",async()=>{const r=await request(app).get("/health/live");expect(r.status).toBe(200);expect(r.body).toEqual({status:"ok"});});
+  it("maps every MongoDB connection state to an explicit readiness response",()=>{
+    expect(databaseReadiness(0)).toEqual({httpStatus:503,body:{status:"not-ready",database:"disconnected"}});
+    expect(databaseReadiness(1)).toEqual({httpStatus:200,body:{status:"ready",database:"connected"}});
+    expect(databaseReadiness(2)).toEqual({httpStatus:503,body:{status:"not-ready",database:"connecting"}});
+    expect(databaseReadiness(3)).toEqual({httpStatus:503,body:{status:"not-ready",database:"disconnecting"}});
+  });
+  it("returns readiness with a non-success HTTP status until MongoDB is connected",async()=>{
+    const r=await request(app).get("/health/ready");
+    const expected=databaseReadiness(mongoose.connection.readyState);
+    expect(r.status).toBe(expected.httpStatus);
+    expect(r.body).toEqual(expected.body);
+  });
   it("describes only implemented capabilities",async()=>{const r=await request(app).get("/api/v1/platform");expect(r.status).toBe(200);expect(r.body.integrations).toEqual([]);});
   it("returns a stable not-found response",async()=>{const r=await request(app).get("/missing");expect(r.status).toBe(404);expect(r.body.error.code).toBe("NOT_FOUND");});
 });

@@ -7,7 +7,7 @@ Base path: `/api/v1`. This document describes the routes mounted by the current 
 | Method | Path | Authentication | Contract |
 |---|---|---|---|
 | GET | `/health/live` | Public | Process liveness |
-| GET | `/health/ready` | Public | Currently returns `database: not-checked`; it does not establish MongoDB readiness |
+| GET | `/health/ready` | Public | Returns HTTP 200 only when MongoDB is connected; otherwise returns HTTP 503 with `not-ready` and the current connection state |
 | GET | `/api/v1/platform` | Public | Product version, implemented capability identifiers and declared integrations (currently empty) |
 
 ## Identity and sessions

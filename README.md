@@ -29,6 +29,11 @@ API defaults to http://localhost:4000; web defaults to http://localhost:5173.
 
 ---
 
+## API and security documentation
+
+- [Implemented API reference](docs/API.md)
+- [Security test matrix and prioritized assurance gaps](docs/security-test-matrix.md)
+
 ## Enterprise project guide
 
 ### Product positioning

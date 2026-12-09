@@ -262,4 +262,38 @@ integration("WasteWise tenant and manifest chain-of-custody integration", () => 
       });
     expect(response.status).toBe(422);
   });
+
+  it("rejects expired refresh sessions before MongoDB TTL cleanup", async () => {
+    const tenant = await register("ExpiredSession");
+    await mongoose.model("WWSession").updateOne(
+      { userId: new mongoose.Types.ObjectId(tenant.user.id) },
+      { $set: { expiresAt: new Date(Date.now() - 1_000) } },
+    );
+
+    const expired = await request(app)
+      .post("/api/v1/auth/refresh")
+      .send({ refreshToken: tenant.refreshToken });
+
+    expect(expired.status).toBe(401);
+    expect(expired.body.error.code).toBe("INVALID_REFRESH_TOKEN");
+  });
+
+  it("enforces the latest membership role for already-issued access tokens", async () => {
+    const tenant = await register("RoleChange");
+    await mongoose.model("WWMembership").updateOne(
+      {
+        userId: new mongoose.Types.ObjectId(tenant.user.id),
+        organizationId: new mongoose.Types.ObjectId(tenant.organization.id),
+      },
+      { $set: { role: "viewer" } },
+    );
+
+    const write = await request(app)
+      .post("/api/v1/facilities")
+      .set("Authorization", `Bearer ${tenant.accessToken}`)
+      .send({ code: "ROLE-CHANGE", name: "Must remain protected" });
+
+    expect(write.status).toBe(403);
+    expect(write.body.error.code).toBe("FORBIDDEN");
+  });
 });

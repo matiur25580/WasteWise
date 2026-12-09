@@ -6,7 +6,7 @@ This matrix distinguishes automated evidence from remaining assurance work. A mi
 
 | Area | Current automated evidence | Remaining limitation |
 |---|---|---|
-| HTTP foundation | Liveness, public capability metadata and stable 404 response | Readiness currently reports `not-checked`; no database readiness assertion |
+| HTTP foundation | Liveness, public capability metadata, stable 404, explicit MongoDB connection-state mapping and MongoDB-backed connected/disconnected readiness integration tests | Operational startup/shutdown and transient reconnect behavior still need deployment-level verification |
 | Authentication | Existing smoke tests reject unauthenticated materials, collection, transfer, analytics and manifest requests | Partial route coverage; no complete authenticated role/tenant matrix |
 | Manifest lifecycle | Unit tests cover forward transitions and invalid terminal transitions | Does not verify persisted compare-and-set updates or attestation/evidence validation end to end |
 
@@ -30,7 +30,7 @@ This matrix distinguishes automated evidence from remaining assurance work. A mi
 - Pagination bounds, malformed identifiers and validation/error response consistency.
 
 ### P2 — operational hardening
-- Implement and test real MongoDB readiness rather than the current `not-checked` response.
+- Exercise startup/shutdown and transient MongoDB reconnect behavior in the deployment environment; the readiness endpoint now reports actual connection state and is covered with a live MongoDB integration test.
 - Move browser refresh credentials from localStorage to Secure, HttpOnly, SameSite cookies with CSRF protections before production use.
 - Add rate limiting and account-enumeration review for registration/login/refresh.
 - Add structured log redaction, request correlation, backup/restore and retention exercises.
